@@ -96,7 +96,7 @@ header #famCtl .fc-m{top:44px!important;border:1px solid var(--linea);box-shadow
 #familiasBox p,#familiasBox summary,[data-calendario-cole] p{color:var(--tinta);font-size:.95rem;margin:8px 0 0}
 #familiasBox details p:first-of-type{margin-top:10px}
 [data-calendario-cole] > div{background:var(--cielo)!important;border:1px solid #cddcf5!important;border-left-width:1px!important;border-radius:16px!important;color:var(--tinta)!important;margin:12px 0 4px!important}
-#familiasBox .fam-tit{font-size:.92rem;font-weight:800;color:var(--tinta);margin:20px 0 4px;display:flex;align-items:center;gap:8px}
+#familiasBox .fam-tit,#agendaBox .fam-tit{font-size:.92rem;font-weight:800;color:var(--tinta);margin:20px 0 4px;display:flex;align-items:center;gap:8px}
 #familiasBox .fam-card{border-radius:14px!important}
 #familiasBox .fam-aviso{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:12px 14px 12px 44px;margin:8px 0;position:relative;line-height:1.5}
 #familiasBox .fam-aviso::before{content:"";position:absolute;left:16px;top:17px;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 18%,transparent)}
@@ -272,6 +272,34 @@ body.admin-active .pub-bar{display:block}
   .header-text h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #btnVolver{padding:8px 12px}
 }
+/* ── Pulido 2026-12 ── */
+::selection{background:#cfe0fb;color:var(--tinta)}
+html{accent-color:var(--plumilla);scrollbar-color:#b9cdf0 transparent;caret-color:var(--plumilla)}
+#btnVolver{align-items:center;gap:6px}
+#btnVolver svg{width:16px;height:16px;flex:none}
+#btnPublicar,.btn-share{display:inline-flex;align-items:center;gap:8px}
+#btnPublicar svg,.btn-share svg{width:18px;height:18px;flex:none}
+.share-icon svg{width:22px;height:22px;display:block}
+.btn-share-opt{color:var(--plumilla)}
+.btn-share-opt{font-weight:700}
+.upload-area .upload-icon{color:var(--plumilla);display:grid;place-items:center}
+.upload-area .upload-icon svg{width:30px;height:30px}
+.empty-state .icon{opacity:1;color:#9db1dd;display:grid;place-items:center}
+.empty-state .icon svg{width:44px;height:44px}
+.lightbox-close:hover,.btn-close:hover{background:var(--cielo)}
+.btn-delete:hover{background:#fdecee}
+.btn-share-opt:focus-visible,.btn-share:focus-visible,#btnPublicar:focus-visible{outline:3px solid var(--plumilla);outline-offset:3px}
+@media(max-width:600px){
+  .header-inner{gap:8px}
+  .header-logo{gap:9px}
+  .logo-img{width:44px;height:38px}
+  .header-text h1{font-size:.95rem}
+  #headerRight{gap:6px}
+  .btn-admin-toggle{width:48px;height:48px;padding:0;justify-content:center;right:14px;bottom:14px}
+  .btn-admin-toggle span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  #btnVolver span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  #btnVolver{width:40px;height:40px;padding:0!important;justify-content:center}
+}
 </style>
 </head>
 <body>
@@ -289,7 +317,7 @@ body.admin-active .pub-bar{display:block}
     </div>
     <div id="headerRight">
       <span id="sectionBadge" class="header-section-badge" style="display:none"></span>
-      <button id="btnVolver">← Volver</button>
+      <button id="btnVolver" aria-label="Volver al inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg><span>Volver</span></button>
     </div>
   </div>
 </header>
@@ -333,10 +361,10 @@ body.admin-active .pub-bar{display:block}
     <p id="seccionSubtitle"></p>
   </div>
   <main>
-    <div class="pub-bar"><button type="button" id="btnPublicar">📢 Publicar aviso</button></div>
+    <div class="pub-bar"><button type="button" id="btnPublicar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>Publicar aviso</button></div>
     <div id="correoBox"></div>
     <div id="reunionesBox"></div>
-    <div id="agendaBox" style="max-width:640px;margin:0 auto"></div>
+    <div id="agendaBox" style="max-width:640px"></div>
     <div id="muroContainer">
       <div class="loading-state"><div class="spinner"></div><span>Cargando avisos...</span></div>
     </div>
@@ -348,16 +376,16 @@ body.admin-active .pub-bar{display:block}
 ══════════════════════════════════════════════════════════ -->
 <div class="lightbox" id="lightbox">
   <button class="lightbox-close" id="lightboxClose" aria-label="Cerrar">✕</button>
-  <img id="lightboxImg" src="" alt="Aviso">
+  <img id="lightboxImg" alt="Aviso">
   <div class="lightbox-desc" id="lightboxDesc"></div>
   <div class="lightbox-actions">
-    <button class="btn-share" id="btnShare">🔁 Compartir aviso</button>
+    <button class="btn-share" id="btnShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Compartir aviso</button>
     <div class="share-panel" id="sharePanel">
       <p>Compartir a través de</p>
       <div class="share-options">
-        <button class="btn-share-opt" id="shareWhatsapp"><span class="share-icon">📱</span>WhatsApp</button>
-        <button class="btn-share-opt" id="shareGmail"><span class="share-icon">📧</span>Gmail</button>
-        <button class="btn-share-opt" id="shareNative" style="display:none"><span class="share-icon">🔁</span>Más</button>
+        <button class="btn-share-opt" id="shareWhatsapp"><span class="share-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg></span>WhatsApp</button>
+        <button class="btn-share-opt" id="shareGmail"><span class="share-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></span>Gmail</button>
+        <button class="btn-share-opt" id="shareNative" style="display:none"><span class="share-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></span>Más</button>
       </div>
     </div>
   </div>
@@ -387,7 +415,7 @@ body.admin-active .pub-bar{display:block}
 <!-- ══════════════════════════════════════════════════════════
      MODAL: ADMIN (publicar aviso)
 ══════════════════════════════════════════════════════════ -->
-<button class="btn-admin-toggle" id="btnAdmin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Admin</button>
+<button class="btn-admin-toggle" id="btnAdmin" aria-label="Admin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Admin</span></button>
 <div class="modal-overlay" id="modalAdmin">
   <div class="modal">
     <div class="modal-header" id="modalAdminHeader">
@@ -406,17 +434,17 @@ body.admin-active .pub-bar{display:block}
       <!-- Pantalla subir aviso -->
       <div id="screenUpload" style="display:none">
         <div class="form-group">
-          <label>Imagen del aviso</label>
+          <label for="inputFile">Imagen del aviso</label>
           <div class="upload-area" id="uploadArea">
             <input type="file" id="inputFile" accept="image/*">
-            <div class="upload-icon">🖼️</div>
+            <div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L5 21"/></svg></div>
             <p>Pulsa para seleccionar imagen</p>
             <div class="file-name" id="fileName"></div>
           </div>
           <img id="previewImg" class="preview-img" alt="Preview">
         </div>
         <div class="form-group">
-          <label>Descripción</label>
+          <label for="inputDescripcion">Descripción</label>
           <textarea id="inputDescripcion" placeholder="Añade una descripción del aviso..." rows="3"></textarea>
         </div>
         <div class="form-group">
@@ -534,7 +562,7 @@ function entrarSeccion(sec) {
 
   document.getElementById("pantallaInicio").style.display = "none";
   document.getElementById("pantallaSeccion").style.display = "block";
-  document.getElementById("btnVolver").style.display = "inline-block";
+  document.getElementById("btnVolver").style.display = "inline-flex";
 
   var badge = document.getElementById("sectionBadge");
   badge.textContent = info.badge;
@@ -585,7 +613,7 @@ function renderAvisos() {
   var container = document.getElementById("muroContainer");
   var keys = Object.keys(avisosData);
   if (keys.length === 0) {
-    container.innerHTML = '<div class="empty-state"><div class="icon">📭</div><h3>Sin avisos por ahora</h3><p>Cuando se publiquen avisos aparecerán aquí.</p></div>';
+    container.innerHTML = '<div class="empty-state"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg></div><h3>Sin avisos por ahora</h3><p>Cuando se publiquen avisos aparecerán aquí.</p></div>';
     return;
   }
   var items = keys.map(function(k){ return [k, avisosData[k]]; });
@@ -884,7 +912,7 @@ document.addEventListener("DOMContentLoaded", function(){
   window.MODO_ORDEN = o; currentSeccion = "orden";
   document.getElementById("pantallaInicio").style.display = "none";
   document.getElementById("pantallaSeccion").style.display = "block";
-  document.getElementById("btnVolver").style.display = "inline-block";
+  document.getElementById("btnVolver").style.display = "inline-flex";
   var hero = document.getElementById("seccionHero");
   hero.className = "seccion-hero hero-maestros";
   document.getElementById("seccionTitle").textContent = "Orden del día y ayudas";
@@ -897,13 +925,13 @@ document.addEventListener("DOMContentLoaded", function(){
 <script>
 /* Novedades del nuevo diseño: salen una sola vez en cada dispositivo */
 (function(){
-  var K='novedades-tablon', ID='2026-10-24-diseno';
+  var K='novedades-tablon', ID='2026-12-03-pulido';
   try{ if(localStorage.getItem(K)===ID) return; }catch(e){ return; }
-  var T={es:['El tablón estrena diseño','Más claro y fácil de leer en el móvil, con el logo del cole. Todo sigue en el mismo sitio.','Entendido'],
-    ar:['تصميم جديد للوحة الإعلانات','أوضح وأسهل للقراءة على الهاتف، مع شعار المدرسة. كل شيء في مكانه.','حسنًا'],
-    ro:['Avizierul are un aspect nou','Mai clar și mai ușor de citit pe mobil, cu sigla școlii. Totul este în același loc.','Am înțeles'],
-    en:['The notice board has a new look','Clearer and easier to read on your phone, with the school logo. Everything is still in the same place.','Got it'],
-    fr:['Le tableau d’affichage fait peau neuve','Plus clair et plus facile à lire sur le mobile, avec le logo de l’école. Tout est au même endroit.','Compris']};
+  var T={es:['Pequeños retoques','Iconos nuevos y, en el móvil, ya se ve entero el nombre del cole arriba.','Entendido'],
+    ar:['تحسينات صغيرة','أيقونات جديدة، ويظهر اسم المدرسة كاملًا في الأعلى على الهاتف.','حسنًا'],
+    ro:['Mici îmbunătățiri','Pictograme noi, iar pe mobil numele școlii se vede acum întreg sus.','Am înțeles'],
+    en:['Small improvements','New icons, and on phones the school name now shows in full at the top.','Got it'],
+    fr:['Petites améliorations','Nouvelles icônes et, sur mobile, le nom de l’école s’affiche désormais en entier en haut.','Compris']};
   function ver(){
     var l='es'; try{ l=localStorage.getItem('tablon-idioma')||(navigator.language||'es').slice(0,2); }catch(e){}
     var D=T[l]||T.es, d=document.createElement('div');

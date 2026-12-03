@@ -101,7 +101,7 @@
     const acts = Object.entries(actividades).filter(([,a])=>a.fecha>=S.desde && a.fecha<=S.hasta).sort((a,b)=>(a[1].fecha+(a[1].hora||'')).localeCompare(b[1].fecha+(b[1].hora||'')));
     const inp = 'font:inherit;border:1px solid #cbd5e1;border-radius:8px;height:36px;padding:0 8px;background:#fff;color:#1f2a37';
     const btn = 'font:inherit;font-weight:700;border:0;border-radius:8px;height:36px;padding:0 14px;cursor:pointer';
-    return `<div style="background:#fffbeb;border:1.5px solid #fcd34d;border-left:6px solid #d97706;border-radius:14px;padding:12px 14px;margin:0 0 16px;color:#1f2a37;text-align:left;font-size:.95rem">
+    return `<div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:14px;padding:12px 14px;margin:0 0 16px;color:#1f2a37;text-align:left;font-size:.95rem">
       <div style="font-weight:800;font-size:1.05rem">✉️ Correo semanal al profesorado</div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px">
         <button type="button" data-sem="-1" style="${btn};height:30px;padding:0 10px;background:#fff;color:#92400e;border:1px solid #fcd34d" aria-label="Semana anterior">‹</button>
