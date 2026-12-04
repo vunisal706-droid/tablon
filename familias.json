@@ -1,59 +1,29 @@
 {
- "actualizado": "2026-12-04T06:49+01:00",
+ "actualizado": "2026-12-05T00:05+01:00",
  "avisos": [],
  "tramites": [],
- "semana": [
-  {
-   "fecha": "2026-12-03",
-   "texto": "♿ Día de las Personas con Discapacidad",
-   "cuando": "jueves 3 de diciembre"
-  }
- ],
+ "semana": [],
  "boja": [],
  "idiomas": {
   "ar": {
    "avisos": [],
    "tramites": [],
-   "semana": [
-    {
-     "fecha": "2026-12-03",
-     "texto": "♿ اليوم الدولي للأشخاص ذوي الإعاقة",
-     "cuando": "الخميس 3 ديسمبر"
-    }
-   ]
+   "semana": []
   },
   "ro": {
    "avisos": [],
    "tramites": [],
-   "semana": [
-    {
-     "fecha": "2026-12-03",
-     "texto": "♿ Ziua Persoanelor cu Dizabilități",
-     "cuando": "joi, 3 decembrie"
-    }
-   ]
+   "semana": []
   },
   "en": {
    "avisos": [],
    "tramites": [],
-   "semana": [
-    {
-     "fecha": "2026-12-03",
-     "texto": "♿ Day of Persons with Disabilities",
-     "cuando": "Thursday 3 December"
-    }
-   ]
+   "semana": []
   },
   "fr": {
    "avisos": [],
    "tramites": [],
-   "semana": [
-    {
-     "fecha": "2026-12-03",
-     "texto": "♿ Journée des personnes handicapées",
-     "cuando": "jeudi 3 décembre"
-    }
-   ]
+   "semana": []
   }
  }
 }
