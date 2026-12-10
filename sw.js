@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ceip-avisos-v1-b2612032100';
+const CACHE_NAME = 'ceip-avisos-v1-b2612101200';
 const STATIC_ASSETS = [
   './index.html',
   './icono.png',

@@ -15,6 +15,12 @@
   let acts = {}, escuchaActs = false;   // actividades de la semana que añade el Equipo Directivo (Firebase)
   // Órdenes del día editados por el Equipo Directivo (se guardan en actividades_profesorado/_ordenes/ÓRGANO/MES y mandan sobre los de Teletrabajo)
   let ovr = {};
+  // Lunes en los que el Equipo Directivo sustituye las reuniones del cuadrante (p. ej., sesiones de evaluación):
+  // actividades_profesorado/_lunes/AAAA-MM-DD = {texto, autor, editado}. Mandan sobre el cuadrante y Teletrabajo.
+  let esp = {}, editLunes = null;
+  const lineasEsp = ds => { const e = esp[ds]; return e ? String(e.texto||'').split('\n').map(t=>t.trim()).filter(Boolean) : null; };
+  window.lunesEspecial = lineasEsp;
+  const refLunes = ds => firebase.database().ref('actividades_profesorado/_lunes/'+ds);
   // Si Teletrabajo cambia sus puntos después de una edición en el Tablón, se mezclan: entran los puntos nuevos
   // de Teletrabajo (antes de «Ruegos y preguntas») y salen los que Teletrabajo ha quitado; lo editado aquí se respeta.
   const puntosTT = (O, o, mes) => ((O[o]||{})[mes]||[]);
@@ -40,7 +46,7 @@
   function escucharActs(){
     if (escuchaActs || !window.firebase || !firebase.apps.length) return;
     escuchaActs = true;
-    firebase.database().ref('actividades_profesorado').on('value', s=>{ acts = s.val() || {}; ovr = acts._ordenes || {}; delete acts._ordenes;
+    firebase.database().ref('actividades_profesorado').on('value', s=>{ acts = s.val() || {}; ovr = acts._ordenes || {}; esp = acts._lunes || {}; delete acts._ordenes; delete acts._lunes;
       const box = document.getElementById('reunionesBox'); if (box && datos && box.innerHTML) pintarCaja(box); }, ()=>{ acts = {}; });
   }
   // Actividades que añade el Equipo Directivo: salen en cuanto se guardan y hasta que pasa su día (no esperan a su semana)
@@ -116,8 +122,28 @@
     </div>`;
     const lista = (R.cuadrante||{})[String(L.n)] || [];
     const mes = pad(L.fecha.getMonth()+1);
-    let h = nav + `<div style="font-weight:800;font-size:1.05rem">📅 Reuniones ${cuando(L.fecha)} · ${ORD[L.n]||L.n+'.º'} lunes lectivo</div>
+    const LE = lineasEsp(L.ds), ed0 = edita();
+    let h = nav;
+    if (ed0 && editLunes === L.ds){
+      const prev = LE ? LE.join('\n') : '';
+      h += `<div style="font-weight:800;font-size:1.05rem">✏️ Lo que hay la tarde del ${DIA[L.fecha.getDay()]} ${L.fecha.getDate()} de ${MES[L.fecha.getMonth()]}</div>
+        <div style="color:#475569;font-size:.86rem;margin:2px 0 6px">Sustituye a las reuniones del cuadrante y al orden del día de Teletrabajo. Una línea por cosa (por ejemplo: «16:00 - 19:00 Sesiones de evaluación del primer trimestre»).</div>
+        <textarea data-lun="txt" rows="4" maxlength="1500" style="font:inherit;width:100%;box-sizing:border-box;border:1px solid #c7d2fe;border-radius:8px;padding:8px;background:#fff;color:#1f2a37">${esc(prev || '16:00 - 19:00 Sesiones de evaluación')}</textarea>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+          <button type="button" data-lun="guardar" data-ds="${L.ds}" style="${bmini};height:32px;padding:0 12px;background:#283593;color:#fff">💾 Guardar</button>
+          <button type="button" data-lun="cancelar" style="${bmini};height:32px;padding:0 12px;background:#f1f5f9;color:#475569">Cancelar</button></div>`;
+    } else if (LE){
+      h += `<div style="font-weight:800;font-size:1.05rem">📅 ${cuando(L.fecha).replace(/^./,c=>c.toUpperCase())} · ${ORD[L.n]||L.n+'.º'} lunes lectivo</div>
+        <div style="color:#b45309;font-size:.9rem;margin-top:2px;font-weight:700">Esta tarde no hay las reuniones habituales del cuadrante.</div>
+        <div style="margin-top:8px;display:grid;gap:6px">${LE.map(t=>{ const m = t.match(/^(\d{1,2}[:.]\d{2}(?:\s*[-–a]\s*\d{1,2}[:.]\d{2})?)\s*[:·-]?\s*(.*)$/);
+          return `<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px">${m&&m[2]?`<b>${esc(m[2])}</b> <span style="color:#0f766e;font-weight:700">· ${esc(m[1])}</span>`:`<b>${esc(t)}</b>`}</div>`; }).join('')}</div>
+        ${ed0?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+          <button type="button" data-lun="editar" data-ds="${L.ds}" style="${bmini};height:32px;padding:0 12px;background:#e0e7ff;color:#283593">✏️ Modificar</button>
+          <button type="button" data-lun="quitar" data-ds="${L.ds}" style="${bmini};height:32px;padding:0 12px;background:#f1f5f9;color:#475569">↺ Volver a las reuniones del cuadrante</button></div>`:''}`;
+    } else {
+    h += `<div style="font-weight:800;font-size:1.05rem">📅 Reuniones ${cuando(L.fecha)} · ${ORD[L.n]||L.n+'.º'} lunes lectivo</div>
       <div style="color:#475569;font-size:.9rem;margin-top:2px">Tutorías con familias: ${esc(R.tutorias||'16:00 - 17:00')}</div>`;
+    if (ed0) h += `<div style="margin-top:6px"><button type="button" data-lun="editar" data-ds="${L.ds}" title="Por ejemplo, si esa tarde hay sesiones de evaluación" style="${bmini};height:30px;padding:0 10px;background:#fee2e2;color:#b91c1c">🚫 Ese lunes no hay estas reuniones: escribir lo que hay</button></div>`;
     if (!lista.length){
       h += `<div style="margin-top:8px">Este lunes no tiene reuniones en el cuadrante.</div>`;
     } else {
@@ -139,8 +165,9 @@
           ${(ovr[o]||{})[mes]?`<button type="button" data-ord="restaurar" data-o="${esc(o)}" data-m="${mes}" title="Volver a los puntos previstos en Teletrabajo" style="${bmini};height:32px;padding:0 12px;background:#f1f5f9;color:#475569">↺ Original</button>`:''}</div></details>` : ''); }).join('');
       if (bloques) h += `<div style="margin-top:8px">${bloques}</div><div style="color:#64748b;font-size:.8rem;margin-top:6px">${edita()?'Con ✏️ y ✕ modificas o borras un punto; los cambios los ve todo el profesorado y salen en el correo y el PDF. «↺ Original» vuelve a los puntos de Teletrabajo.':'Puntos previstos en la app Teletrabajo; quien convoca puede ajustarlos.'}</div>`;
     }
+    }
     h += bloqueActs();
-    if (sig) h += `<div style="margin-top:10px;color:#475569;font-size:.88rem">Siguiente: ${DIA[sig.fecha.getDay()]} ${sig.fecha.getDate()} de ${MES[sig.fecha.getMonth()]} · ${ORD[sig.n]||sig.n+'.º'} lunes lectivo${((R.cuadrante||{})[String(sig.n)]||[]).length?' — '+esc(R.cuadrante[String(sig.n)].map(r=>r.nombre).join(', ')):' — sin reuniones de cuadrante'}</div>`;
+    if (sig) h += `<div style="margin-top:10px;color:#475569;font-size:.88rem">Siguiente: ${DIA[sig.fecha.getDay()]} ${sig.fecha.getDate()} de ${MES[sig.fecha.getMonth()]} · ${ORD[sig.n]||sig.n+'.º'} lunes lectivo${lineasEsp(sig.ds)?' — '+esc(lineasEsp(sig.ds).join(' · ')):((R.cuadrante||{})[String(sig.n)]||[]).length?' — '+esc(R.cuadrante[String(sig.n)].map(r=>r.nombre).join(', ')):' — sin reuniones de cuadrante'}</div>`;
     const ics = 'webcal://vunisal706-droid.github.io/agenda/calendario-profesorado.ics';
     h += `<div style="margin-top:10px;font-size:.85rem"><a href="https://calendar.google.com/calendar/r?cid=${encodeURIComponent(ics)}" target="_blank" rel="noopener" style="color:#283593;font-weight:700">📲 Añadir todas las reuniones a mi Google Calendar</a> · <a href="${ics}" style="color:#283593">otro calendario</a></div>`;
     return `<div style="background:#f8fafc;border:1.5px solid #c7d2fe;border-radius:14px;padding:12px 14px;margin:0 0 16px;color:#1f2a37;text-align:left;font-size:.95rem">${h}</div>`;
@@ -153,7 +180,9 @@
       if (L){ const lista = (datos.reuniones.cuadrante||{})[String(L.n)] || [];
         const O = (datos.ordenes||{}).organos || {}, mes = pad(L.fecha.getMonth()+1);
         const ordenes = [...new Set(lista.map(r=>r.organo).filter(Boolean))].map(o=>({organo:NOMBRE_ORG[o]||o, codigo:o, puntos:puntosDe(O,o,mes)})).filter(x=>x.puntos.length);
-        window.reunionesLunes = {fecha:L.fecha, ds:L.ds, n:L.n, lista, ordenes, tutorias:datos.reuniones.tutorias||'16:00 - 17:00'};
+        const LE = lineasEsp(L.ds);
+        window.reunionesLunes = LE ? {fecha:L.fecha, ds:L.ds, n:L.n, lista:[], ordenes:[], tutorias:'', especial:LE}
+          : {fecha:L.fecha, ds:L.ds, n:L.n, lista, ordenes, tutorias:datos.reuniones.tutorias||'16:00 - 17:00'};
         document.dispatchEvent(new CustomEvent('reuniones-lunes'));
       }
     }catch(e){}
@@ -167,6 +196,17 @@
       else if (a === 'anadir'){ const inp = b.parentNode.querySelector('[data-nuevo]'), t = inp.value.trim(); if (!t){ inp.focus(); return; } pts.push(t); guardarOrden(o, mes, pts); }
       else if (a === 'restaurar'){ if (confirm('¿Volver a los puntos originales previstos en Teletrabajo?')) refOrden(o, mes).remove().catch(()=>{}); }
     });
+    box.querySelectorAll('[data-lun]').forEach(b=>{ if (b.tagName==='TEXTAREA') return; b.onclick=()=>{
+      if (!edita()) return;
+      const a = b.dataset.lun, ds = b.dataset.ds;
+      if (a === 'editar'){ editLunes = ds; pintarCaja(box); const t = box.querySelector('textarea[data-lun]'); if (t){ t.focus(); t.select(); } }
+      else if (a === 'cancelar'){ editLunes = null; pintarCaja(box); }
+      else if (a === 'guardar'){ const t = box.querySelector('textarea[data-lun]').value.split('\n').map(x=>x.trim()).filter(Boolean).join('\n');
+        if (!t){ alert('Escribe lo que hay esa tarde (o pulsa Cancelar).'); return; }
+        const u = firebase.auth().currentUser; editLunes = null;
+        refLunes(ds).set({texto:t, autor:u && u.email ? u.email.split('@')[0] : '', editado:Date.now()}).catch(()=>alert('⚠️ No se ha podido guardar. Revisa la conexión.')); }
+      else if (a === 'quitar'){ if (confirm('¿Volver a poner las reuniones del cuadrante (y su orden del día) en este lunes?')) refLunes(ds).remove().catch(()=>{}); }
+    }; });
     box.querySelectorAll('[data-nuevo]').forEach(inp=>inp.onkeydown=e=>{ if (e.key==='Enter'){ e.preventDefault(); inp.parentNode.querySelector('[data-ord="anadir"]').click(); } });
     box.querySelectorAll('[data-reu]').forEach(b=>{
       const a = b.dataset.reu;
@@ -188,6 +228,8 @@
     const lista = (datos.reuniones.cuadrante||{})[String(L.n)] || [];
     const O = (datos.ordenes||{}).organos || {}, mes = pad(L.fecha.getMonth()+1);
     const ordenes = [...new Set(lista.map(r=>r.organo).filter(Boolean))].map(o=>({organo:NOMBRE_ORG[o]||o, codigo:o, puntos:puntosDe(O,o,mes)})).filter(x=>x.puntos.length);
+    const LE = lineasEsp(L.ds);
+    if (LE) return {fecha:L.fecha, ds:L.ds, n:L.n, lista:[], ordenes:[], tutorias:'', especial:LE};
     return {fecha:L.fecha, ds:L.ds, n:L.n, lista, ordenes, tutorias:datos.reuniones.tutorias||'16:00 - 17:00'};
   };
   window.pintarReuniones = async function(sec){

@@ -53,7 +53,10 @@
 
     // Reuniones del lunes
     content.push(seccion('Reuniones del lunes'));
-    if (R){
+    if (R && R.especial){
+      content.push({text:[{text:may(fechaLarga(R.ds)), bold:true}, ' · no hay las reuniones habituales del cuadrante. Esa tarde:'], fontSize:11, color:C.texto, margin:[0,0,0,6]});
+      content.push({ul:R.especial.map(x=>({text:x, fontSize:10})), margin:[6,0,0,0]});
+    } else if (R){
       content.push({text:[{text:may(fechaLarga(R.ds)), bold:true}, ` · ${R.n}.º lunes lectivo del mes`], fontSize:11, color:C.texto, margin:[0,0,0,6]});
       const body = [[{text:'Hora', bold:true, color:'#fff', fontSize:9}, {text:'Reunión', bold:true, color:'#fff', fontSize:9}]];
       body.push([{text:R.tutorias, fontSize:10}, {text:'Tutorías con familias', fontSize:10}]);

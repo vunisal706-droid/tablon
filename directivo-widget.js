@@ -61,6 +61,9 @@
     const sc = window.CalendarioCole ? CalendarioCole.sinCole(S.desde) : null;
     if (!R && sc && sc.tipo !== 'finde') t += `El ${fechaLarga(S.desde)} no hay clase (${sc.nombre}), así que esta semana no hay reuniones de los lunes.\n`;
     if (R){
+      if (R.especial){
+      t += `El ${fechaLarga(R.ds)} no hay las reuniones habituales de los lunes. Esa tarde:\n` + R.especial.map(x=>`• ${x}`).join('\n') + '\n';
+      } else {
       t += `Os recuerdo las reuniones del ${fechaLarga(R.ds)} (${R.n}.º lunes lectivo del mes):\n`;
       t += `• ${R.tutorias}: Tutorías con familias\n`;
       R.lista.forEach(r=>{
@@ -68,6 +71,7 @@
         else t += `• ${r.hora}: ${r.nombre}${r.nota?` (${r.nota})`:''}\n`;
       });
       if (!R.lista.length) t += `• Ese lunes no hay reuniones del cuadrante.\n`;
+      }
       R.ordenes.forEach(o=>{ t += `\nOrden del día previsto · ${o.organo}:\n` + o.puntos.map((p,i)=>`${i+1}. ${p}`).join('\n') + '\n'; });
     }
     // Días sin clase de esa semana (festivos, vacaciones…), salvo el lunes que ya se ha explicado arriba
@@ -223,7 +227,7 @@
     if (sec === 'directivo') cargarAgenda();
     if (window.pintarReuniones) window.pintarReuniones(sec);
     if (sec === 'directivo' && window.adminActivo && !escucha){
-      escucha = ref().on('value', s=>{ actividades = s.val() || {}; delete actividades._ordenes;   // _ordenes = órdenes del día editados (no son actividades)
+      escucha = ref().on('value', s=>{ actividades = s.val() || {}; delete actividades._ordenes; delete actividades._lunes;   // _ordenes = órdenes del día editados (no son actividades)
         if (editando && !actividades[editando]) editando = null;
         // Las actividades cuyo día ya ha pasado se borran solas
         const hoy = iso(new Date());
@@ -238,7 +242,7 @@
 
 // ===== Novedades (salen una sola vez en cada dispositivo) =====
 window._novTablonDir = function(){
-  var ID='2026-11-19', K='novedades-tablon-directivo', ITEMS=["📋 Si cambian los puntos del orden del día en <b>Teletrabajo</b>, el Tablón los recoge aunque hayáis editado ese orden del día aquí."];
+  var ID='2026-12-10', K='novedades-tablon-directivo', ITEMS=["🚫 Si un lunes no hay las reuniones de siempre (por ejemplo, sesiones de evaluación), pulsad <b>«Ese lunes no hay estas reuniones»</b> y escribid lo que hay esa tarde. Lo ve todo el profesorado y sale en el correo y el PDF."];
   function ver(){ try{ if(localStorage.getItem(K)===ID) return; }catch(e){ return; }
     var d=document.createElement('div');
     d.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:18px;font-family:inherit';
