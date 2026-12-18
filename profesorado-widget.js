@@ -21,6 +21,24 @@
   const lineasEsp = ds => { const e = esp[ds]; return e ? String(e.texto||'').split('\n').map(t=>t.trim()).filter(Boolean) : null; };
   window.lunesEspecial = lineasEsp;
   const refLunes = ds => firebase.database().ref('actividades_profesorado/_lunes/'+ds);
+  // Ajustes por partes de un lunes: quitar alguna reunión del cuadrante y/o añadir otras.
+  // actividades_profesorado/_ajustes/AAAA-MM-DD = {quitar:[nombres], extra:'una línea por reunión', autor, editado}
+  let aju = {};
+  const AJUSTES_FIJOS = {'2026-12-21': {quitar:['Ciclo Segundo','Ciclo Tercero'], extra:'18:00 - 18:30 Equipo docente del primer ciclo'}};
+  const refAju = ds => firebase.database().ref('actividades_profesorado/_ajustes/'+ds);
+  const ajusteDe = ds => aju[ds] || AJUSTES_FIJOS[ds] || null;
+  const inicio = r => { const h = r.hora || (r.turnos && r.turnos[0] && r.turnos[0][1]) || ''; const m = h.match(/(\d{1,2})[:.](\d{2})/); return m ? (+m[1])*60 + (+m[2]) : 9999; };
+  const parseLinea = t => { const m = t.match(/^(\d{1,2}[:.]\d{2}(?:\s*[-–a]\s*\d{1,2}[:.]\d{2})?)\s*[:·-]?\s*(.*)$/); return m && m[2] ? {nombre:m[2], hora:m[1].replace(/\s*[-–a]\s*/,' - '), extra:true} : {nombre:t, extra:true}; };
+  // Reuniones de un lunes ya con los ajustes aplicados
+  function listaDe(ds, n){
+    const base = ((datos && datos.reuniones.cuadrante)||{})[String(n)] || [], a = ajusteDe(ds);
+    if (!a) return base;
+    const q = a.quitar || [];
+    const extra = String(a.extra||'').split('\n').map(t=>t.trim()).filter(Boolean).map(parseLinea);
+    return base.filter(r=>!q.includes(r.nombre)).concat(extra).map((r,i)=>[r,i]).sort((x,y)=>inicio(x[0])-inicio(y[0]) || x[1]-y[1]).map(x=>x[0]);
+  }
+  const hayAjuste = ds => { const a = ajusteDe(ds); return !!(a && ((a.quitar||[]).length || String(a.extra||'').trim())); };
+  let editAju = null;
   // Si Teletrabajo cambia sus puntos después de una edición en el Tablón, se mezclan: entran los puntos nuevos
   // de Teletrabajo (antes de «Ruegos y preguntas») y salen los que Teletrabajo ha quitado; lo editado aquí se respeta.
   const puntosTT = (O, o, mes) => ((O[o]||{})[mes]||[]);
@@ -46,7 +64,7 @@
   function escucharActs(){
     if (escuchaActs || !window.firebase || !firebase.apps.length) return;
     escuchaActs = true;
-    firebase.database().ref('actividades_profesorado').on('value', s=>{ acts = s.val() || {}; ovr = acts._ordenes || {}; esp = acts._lunes || {}; delete acts._ordenes; delete acts._lunes;
+    firebase.database().ref('actividades_profesorado').on('value', s=>{ acts = s.val() || {}; ovr = acts._ordenes || {}; esp = acts._lunes || {}; aju = acts._ajustes || {}; delete acts._ordenes; delete acts._lunes; delete acts._ajustes;
       const box = document.getElementById('reunionesBox'); if (box && datos && box.innerHTML) pintarCaja(box); }, ()=>{ acts = {}; });
   }
   // Actividades que añade el Equipo Directivo: salen en cuanto se guardan y hasta que pasa su día (no esperan a su semana)
@@ -120,9 +138,10 @@
       <button type="button" data-reu="next" style="${btn}" aria-label="Lunes siguiente">›</button>
       <input type="date" data-reu="fecha" value="${L.ds}" aria-label="Elegir fecha" style="font:inherit;border:1px solid #c7d2fe;border-radius:8px;height:32px;padding:0 6px;color:#1f2a37;background:#fff">
     </div>`;
-    const lista = (R.cuadrante||{})[String(L.n)] || [];
+    const lista = listaDe(L.ds, L.n), base0 = (R.cuadrante||{})[String(L.n)] || [];
     const mes = pad(L.fecha.getMonth()+1);
-    const LE = lineasEsp(L.ds), ed0 = edita();
+    const LE = lineasEsp(L.ds), ed0 = edita(), A0 = ajusteDe(L.ds) || {};
+    const quitadas = base0.filter(r=>(A0.quitar||[]).includes(r.nombre));
     let h = nav;
     if (ed0 && editLunes === L.ds){
       const prev = LE ? LE.join('\n') : '';
@@ -143,13 +162,23 @@
     } else {
     h += `<div style="font-weight:800;font-size:1.05rem">📅 Reuniones ${cuando(L.fecha)} · ${ORD[L.n]||L.n+'.º'} lunes lectivo</div>
       <div style="color:#475569;font-size:.9rem;margin-top:2px">Tutorías con familias: ${esc(R.tutorias||'16:00 - 17:00')}</div>`;
-    if (ed0) h += `<div style="margin-top:6px"><button type="button" data-lun="editar" data-ds="${L.ds}" title="Por ejemplo, si esa tarde hay sesiones de evaluación" style="${bmini};height:30px;padding:0 10px;background:#fee2e2;color:#b91c1c">🚫 Ese lunes no hay estas reuniones: escribir lo que hay</button></div>`;
+    if (ed0) h += `<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button type="button" data-lun="editar" data-ds="${L.ds}" title="Por ejemplo, si esa tarde hay sesiones de evaluación" style="${bmini};height:30px;padding:0 10px;background:#fee2e2;color:#b91c1c">🚫 Ese lunes no hay estas reuniones: escribir lo que hay</button>
+      <button type="button" data-aju="abrir" data-ds="${L.ds}" title="Quitar alguna reunión de este lunes o añadir otra" style="${bmini};height:30px;padding:0 10px;background:#e0e7ff;color:#283593">✂️ Cambiar solo una parte</button></div>`;
+    if (ed0 && editAju === L.ds) h += `<div style="margin-top:8px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:8px 10px">
+      <div style="font-weight:800">✂️ Cambios solo para este lunes</div>
+      <div style="color:#475569;font-size:.84rem;margin:2px 0 6px">Desmarca lo que no hay esa tarde y escribe lo que se añade (una línea por reunión, p. ej. «18:00 - 18:30 Equipo docente del primer ciclo»).</div>
+      ${base0.map(r=>`<label style="display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer"><input type="checkbox" data-aju-r="${esc(r.nombre)}" ${(A0.quitar||[]).includes(r.nombre)?'':'checked'} style="width:18px;height:18px"> <span><b>${esc(r.nombre)}</b> <span style="color:#0f766e">${esc(r.hora || (r.turnos?r.turnos[0][1].split('-')[0].trim()+' - '+r.turnos[r.turnos.length-1][1].split('-').pop().trim():''))}</span></span></label>`).join('')}
+      <textarea data-aju-extra rows="2" maxlength="1000" placeholder="Reuniones que se añaden (opcional)" style="font:inherit;width:100%;box-sizing:border-box;border:1px solid #c7d2fe;border-radius:8px;padding:8px;background:#fff;color:#1f2a37;margin-top:6px">${esc(A0.extra||'')}</textarea>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+        <button type="button" data-aju="guardar" data-ds="${L.ds}" style="${bmini};height:32px;padding:0 12px;background:#283593;color:#fff">💾 Guardar</button>
+        <button type="button" data-aju="cerrar" style="${bmini};height:32px;padding:0 12px;background:#f1f5f9;color:#475569">Cancelar</button></div></div>`;
+    if (hayAjuste(L.ds)) h += `<div style="margin-top:6px;color:#b45309;font-size:.88rem;font-weight:700">Este lunes cambia respecto al cuadrante${quitadas.length?': no hay '+esc(quitadas.map(r=>r.nombre).join(' ni ')):''}.${ed0?` <button type="button" data-aju="quitar" data-ds="${L.ds}" style="${bmini};background:#f1f5f9;color:#475569">↺ Volver al cuadrante</button>`:''}</div>`;
     if (!lista.length){
       h += `<div style="margin-top:8px">Este lunes no tiene reuniones en el cuadrante.</div>`;
     } else {
       h += `<div style="margin-top:8px;display:grid;gap:6px">` + lista.map(r=>`
         <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px">
-          <b>${esc(r.nombre)}</b>${r.hora?` <span style="color:#0f766e;font-weight:700">· ${esc(r.hora)}</span>`:''}${r.nota?` <span style="color:#64748b">(${esc(r.nota)})</span>`:''}
+          <b>${esc(r.nombre)}</b>${r.hora?` <span style="color:#0f766e;font-weight:700">· ${esc(r.hora)}</span>`:''}${r.nota?` <span style="color:#64748b">(${esc(r.nota)})</span>`:''}${r.extra?` <span style="font-size:.75rem;font-weight:700;color:#b45309;background:#fef3c7;border-radius:999px;padding:1px 7px">solo este lunes</span>`:''}
           ${r.turnos?`<div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:.88rem;color:#334155">${r.turnos.map(t=>`<span><b>${esc(t[0])}</b> ${esc(t[1])}</span>`).join('')}</div>`:''}
         </div>`).join('') + `</div>`;
       // Orden del día previsto por órgano (una vez por órgano)
@@ -167,7 +196,7 @@
     }
     }
     h += bloqueActs();
-    if (sig) h += `<div style="margin-top:10px;color:#475569;font-size:.88rem">Siguiente: ${DIA[sig.fecha.getDay()]} ${sig.fecha.getDate()} de ${MES[sig.fecha.getMonth()]} · ${ORD[sig.n]||sig.n+'.º'} lunes lectivo${lineasEsp(sig.ds)?' — '+esc(lineasEsp(sig.ds).join(' · ')):((R.cuadrante||{})[String(sig.n)]||[]).length?' — '+esc(R.cuadrante[String(sig.n)].map(r=>r.nombre).join(', ')):' — sin reuniones de cuadrante'}</div>`;
+    if (sig) h += `<div style="margin-top:10px;color:#475569;font-size:.88rem">Siguiente: ${DIA[sig.fecha.getDay()]} ${sig.fecha.getDate()} de ${MES[sig.fecha.getMonth()]} · ${ORD[sig.n]||sig.n+'.º'} lunes lectivo${lineasEsp(sig.ds)?' — '+esc(lineasEsp(sig.ds).join(' · ')):listaDe(sig.ds, sig.n).length?' — '+esc(listaDe(sig.ds, sig.n).map(r=>r.nombre).join(', ')):' — sin reuniones de cuadrante'}</div>`;
     const ics = 'webcal://vunisal706-droid.github.io/agenda/calendario-profesorado.ics';
     h += `<div style="margin-top:10px;font-size:.85rem"><a href="https://calendar.google.com/calendar/r?cid=${encodeURIComponent(ics)}" target="_blank" rel="noopener" style="color:#283593;font-weight:700">📲 Añadir todas las reuniones a mi Google Calendar</a> · <a href="${ics}" style="color:#283593">otro calendario</a></div>`;
     return `<div style="background:#f8fafc;border:1.5px solid #c7d2fe;border-radius:14px;padding:12px 14px;margin:0 0 16px;color:#1f2a37;text-align:left;font-size:.95rem">${h}</div>`;
@@ -177,7 +206,7 @@
     // Avisa a otros paneles (correo semanal del Equipo Directivo) del lunes que se está viendo
     try{
       const L = lunesLectivos(cursor, 1)[0];
-      if (L){ const lista = (datos.reuniones.cuadrante||{})[String(L.n)] || [];
+      if (L){ const lista = listaDe(L.ds, L.n);
         const O = (datos.ordenes||{}).organos || {}, mes = pad(L.fecha.getMonth()+1);
         const ordenes = [...new Set(lista.map(r=>r.organo).filter(Boolean))].map(o=>({organo:NOMBRE_ORG[o]||o, codigo:o, puntos:puntosDe(O,o,mes)})).filter(x=>x.puntos.length);
         const LE = lineasEsp(L.ds);
@@ -207,6 +236,20 @@
         refLunes(ds).set({texto:t, autor:u && u.email ? u.email.split('@')[0] : '', editado:Date.now()}).catch(()=>alert('⚠️ No se ha podido guardar. Revisa la conexión.')); }
       else if (a === 'quitar'){ if (confirm('¿Volver a poner las reuniones del cuadrante (y su orden del día) en este lunes?')) refLunes(ds).remove().catch(()=>{}); }
     }; });
+    box.querySelectorAll('[data-aju]').forEach(b=>b.onclick=()=>{
+      if (!edita()) return;
+      const a = b.dataset.aju, ds = b.dataset.ds, u = firebase.auth().currentUser;
+      if (a === 'abrir'){ editAju = editAju === ds ? null : ds; pintarCaja(box); }
+      else if (a === 'cerrar'){ editAju = null; pintarCaja(box); }
+      else if (a === 'guardar'){
+        const quitar = [...box.querySelectorAll('[data-aju-r]')].filter(c=>!c.checked).map(c=>c.dataset.ajuR);
+        const extra = box.querySelector('[data-aju-extra]').value.split('\n').map(x=>x.trim()).filter(Boolean).join('\n');
+        editAju = null;
+        refAju(ds).set({quitar, extra, autor:u && u.email ? u.email.split('@')[0] : '', editado:Date.now()}).catch(()=>alert('⚠️ No se ha podido guardar. Revisa la conexión.'));
+        if (!quitar.length && !extra) pintarCaja(box); }
+      else if (a === 'quitar'){ if (!confirm('¿Volver a las reuniones del cuadrante en este lunes?')) return;
+        (AJUSTES_FIJOS[ds] ? refAju(ds).set({quitar:[], extra:'', editado:Date.now()}) : refAju(ds).remove()).catch(()=>{}); }
+    });
     box.querySelectorAll('[data-nuevo]').forEach(inp=>inp.onkeydown=e=>{ if (e.key==='Enter'){ e.preventDefault(); inp.parentNode.querySelector('[data-ord="anadir"]').click(); } });
     box.querySelectorAll('[data-reu]').forEach(b=>{
       const a = b.dataset.reu;
@@ -225,7 +268,7 @@
     const d = new Date(lunes); d.setHours(12,0,0,0);
     if (sinCole(iso(d))) return null;
     const L = lunesLectivos(d, 1)[0]; if (!L || L.ds !== iso(d)) return null;
-    const lista = (datos.reuniones.cuadrante||{})[String(L.n)] || [];
+    const lista = listaDe(L.ds, L.n);
     const O = (datos.ordenes||{}).organos || {}, mes = pad(L.fecha.getMonth()+1);
     const ordenes = [...new Set(lista.map(r=>r.organo).filter(Boolean))].map(o=>({organo:NOMBRE_ORG[o]||o, codigo:o, puntos:puntosDe(O,o,mes)})).filter(x=>x.puntos.length);
     const LE = lineasEsp(L.ds);

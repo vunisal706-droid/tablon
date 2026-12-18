@@ -68,7 +68,7 @@
       t += `• ${R.tutorias}: Tutorías con familias\n`;
       R.lista.forEach(r=>{
         if (r.turnos) t += `• ${r.nombre}:\n` + r.turnos.map(x=>`   – ${x[0]}: ${x[1]}`).join('\n') + '\n';
-        else t += `• ${r.hora}: ${r.nombre}${r.nota?` (${r.nota})`:''}\n`;
+        else t += `• ${r.hora?r.hora+": ":""}${r.nombre}${r.nota?` (${r.nota})`:''}\n`;
       });
       if (!R.lista.length) t += `• Ese lunes no hay reuniones del cuadrante.\n`;
       }
@@ -242,7 +242,7 @@
 
 // ===== Novedades (salen una sola vez en cada dispositivo) =====
 window._novTablonDir = function(){
-  var ID='2026-12-10', K='novedades-tablon-directivo', ITEMS=["🚫 Si un lunes no hay las reuniones de siempre (por ejemplo, sesiones de evaluación), pulsad <b>«Ese lunes no hay estas reuniones»</b> y escribid lo que hay esa tarde. Lo ve todo el profesorado y sale en el correo y el PDF."];
+  var ID='2026-12-18', K='novedades-tablon-directivo', ITEMS=["✂️ Nuevo botón <b>«Cambiar solo una parte»</b> en las reuniones del lunes: quitad una reunión (por ejemplo, los ciclos) sin quitar las demás, o añadid otra. Sale también en el correo y el PDF."];
   function ver(){ try{ if(localStorage.getItem(K)===ID) return; }catch(e){ return; }
     var d=document.createElement('div');
     d.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:18px;font-family:inherit';
