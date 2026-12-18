@@ -24,7 +24,7 @@
   // Ajustes por partes de un lunes: quitar alguna reunión del cuadrante y/o añadir otras.
   // actividades_profesorado/_ajustes/AAAA-MM-DD = {quitar:[nombres], extra:'una línea por reunión', autor, editado}
   let aju = {};
-  const AJUSTES_FIJOS = {'2026-12-21': {quitar:['Ciclo Segundo','Ciclo Tercero'], extra:'18:00 - 18:30 Equipo docente del primer ciclo'}};
+  const AJUSTES_FIJOS = {'2026-12-21': {quitar:['Equipos docentes'], extra:'18:00 - 18:30 Ciclo Primero'}};
   const refAju = ds => firebase.database().ref('actividades_profesorado/_ajustes/'+ds);
   const ajusteDe = ds => aju[ds] || AJUSTES_FIJOS[ds] || null;
   const inicio = r => { const h = r.hora || (r.turnos && r.turnos[0] && r.turnos[0][1]) || ''; const m = h.match(/(\d{1,2})[:.](\d{2})/); return m ? (+m[1])*60 + (+m[2]) : 9999; };
