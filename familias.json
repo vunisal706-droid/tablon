@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-21T23:54+01:00",
+ "actualizado": "2026-12-22T13:29+01:00",
  "avisos": [
   {
    "emoji": "🌧️",
-   "titulo": "Previsión de lluvia mañana a la entrada y a la salida",
-   "texto": "Probabilidad de lluvia: 80 %. Si llueve a la entrada, el alumnado de Infantil y del aula TEA entra por el patio de Infantil directamente a sus clases, y el alumnado de Primaria sube directamente a clase sin hacer la fila. Si llueve a la salida, la recogida del alumnado de Infantil y del aula TEA se hace también por el patio de Infantil.",
+   "titulo": "Previsión de lluvia hoy a la entrada y a la salida",
+   "texto": "Probabilidad de lluvia: 58 %. Si llueve a la entrada, el alumnado de Infantil y del aula TEA entra por el patio de Infantil directamente a sus clases, y el alumnado de Primaria sube directamente a clase sin hacer la fila. Si llueve a la salida, la recogida del alumnado de Infantil y del aula TEA se hace también por el patio de Infantil.",
    "nivel": "aviso"
   }
  ],
@@ -16,8 +16,8 @@
    "avisos": [
     {
      "emoji": "🌧️",
-     "titulo": "توقّع هطول أمطار غداً عند الدخول وعند الخروج",
-     "texto": "احتمال المطر: 80٪. إذا كانت تمطر عند الدخول، يدخل تلاميذ مرحلة الروضة (Infantil) وقسم التوحد (TEA) من ساحة الروضة مباشرة إلى أقسامهم، ويصعد تلاميذ الابتدائي مباشرة إلى القسم دون الوقوف في الصف. إذا كانت تمطر عند الخروج، يتمّ استلام تلاميذ الروضة وقسم التوحد (TEA) أيضاً من ساحة الروضة.",
+     "titulo": "توقّع هطول أمطار اليوم عند الدخول وعند الخروج",
+     "texto": "احتمال المطر: 58٪. إذا كانت تمطر عند الدخول، يدخل تلاميذ مرحلة الروضة (Infantil) وقسم التوحد (TEA) من ساحة الروضة مباشرة إلى أقسامهم، ويصعد تلاميذ الابتدائي مباشرة إلى القسم دون الوقوف في الصف. إذا كانت تمطر عند الخروج، يتمّ استلام تلاميذ الروضة وقسم التوحد (TEA) أيضاً من ساحة الروضة.",
      "nivel": "aviso"
     }
    ],
@@ -28,8 +28,8 @@
    "avisos": [
     {
      "emoji": "🌧️",
-     "titulo": "Se prognozează ploaie mâine la intrare și la ieșire",
-     "texto": "Probabilitate de ploaie: 80 %. Dacă plouă la intrare, elevii de la Infantil și din clasa TEA intră prin curtea de la Infantil direct în clasele lor, iar elevii de la Primaria urcă direct în clasă, fără să se mai așeze la rând. Dacă plouă la ieșire, copiii de la Infantil și din clasa TEA se ridică tot prin curtea de la Infantil.",
+     "titulo": "Se prognozează ploaie azi la intrare și la ieșire",
+     "texto": "Probabilitate de ploaie: 58 %. Dacă plouă la intrare, elevii de la Infantil și din clasa TEA intră prin curtea de la Infantil direct în clasele lor, iar elevii de la Primaria urcă direct în clasă, fără să se mai așeze la rând. Dacă plouă la ieșire, copiii de la Infantil și din clasa TEA se ridică tot prin curtea de la Infantil.",
      "nivel": "aviso"
     }
    ],
@@ -40,8 +40,8 @@
    "avisos": [
     {
      "emoji": "🌧️",
-     "titulo": "Rain forecast tomorrow at drop-off and pick-up",
-     "texto": "Chance of rain: 80%. If it rains at drop-off, Infant (Infantil) and TEA classroom pupils go in through the Infantil playground straight to their classrooms, and Primary pupils go straight up to class without lining up. If it rains at pick-up, Infantil and TEA classroom pupils are also collected through the Infantil playground.",
+     "titulo": "Rain forecast today at drop-off and pick-up",
+     "texto": "Chance of rain: 58%. If it rains at drop-off, Infant (Infantil) and TEA classroom pupils go in through the Infantil playground straight to their classrooms, and Primary pupils go straight up to class without lining up. If it rains at pick-up, Infantil and TEA classroom pupils are also collected through the Infantil playground.",
      "nivel": "aviso"
     }
    ],
@@ -52,8 +52,8 @@
    "avisos": [
     {
      "emoji": "🌧️",
-     "titulo": "Pluie prévue demain à l'entrée et à la sortie",
-     "texto": "Probabilité de pluie : 80 %. S'il pleut à l'entrée, les élèves d'Infantil et de la classe TEA entrent par la cour d'Infantil directement dans leurs classes, et les élèves de Primaire montent directement en classe sans faire la file. S'il pleut à la sortie, les élèves d'Infantil et de la classe TEA se récupèrent aussi par la cour d'Infantil.",
+     "titulo": "Pluie prévue aujourd'hui à l'entrée et à la sortie",
+     "texto": "Probabilité de pluie : 58 %. S'il pleut à l'entrée, les élèves d'Infantil et de la classe TEA entrent par la cour d'Infantil directement dans leurs classes, et les élèves de Primaire montent directement en classe sans faire la file. S'il pleut à la sortie, les élèves d'Infantil et de la classe TEA se récupèrent aussi par la cour d'Infantil.",
      "nivel": "aviso"
     }
    ],
