@@ -1,9 +1,20 @@
 {
- "actualizado": "2026-12-24T13:14+01:00",
+ "actualizado": "2026-12-24T22:11+01:00",
  "avisos": [],
  "tramites": [],
  "semana": [],
- "boja": [],
+ "boja": [
+  {
+   "t": "Extracto de la Resolución de 16 de diciembre de 2026, de la Dirección General de Inclusión, Convivencia y Participación, por la que se efectúa la convocatoria pública de la Beca Adriano, dirigida a facilitar la permanencia en el sistema educativo del alumnado que curse alguna de las enseñanzas incluidas en su ámbito de aplicación, para el curso escolar 2026/2027.",
+   "url": "https://www.juntadeandalucia.es/boja/2026/247/2.html",
+   "fecha": "2026-12-24"
+  },
+  {
+   "t": "Resolución de 16 de diciembre de 2026, de la Dirección General de Inclusión, Convivencia y Participación, por la que se efectúa la convocatoria pública de la Beca Adriano, dirigida a facilitar la permanencia en el sistema educativo del alumnado que curse alguna de las enseñanzas incluidas en su ámbito de aplicación, para el curso escolar 2026/2027.",
+   "url": "https://www.juntadeandalucia.es/boja/2026/247/1.html",
+   "fecha": "2026-12-24"
+  }
+ ],
  "idiomas": {
   "ar": {
    "avisos": [],
